@@ -8,101 +8,80 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
 public class spawnPolice implements CommandExecutor {
 
     private final copManager copManager;
+    private final Random rand = new Random(); // Define the random generator
 
     public spawnPolice(copManager copManager) {
         this.copManager = copManager;
     }
 
-
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-
-        int amount = 1;
-        double radius = 10.0;
-        Random rand = new Random();
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        Player target = null;
+        int spawnAmount = 1;
 
         if (args.length == 0) {
-            if (sender instanceof Player player) {
-                for (int i = 0; i < amount; i++) {
-                    double baseAngle = 2 * Math.PI * i / amount;
-                    double angleJitter = (rand.nextDouble() - 0.5) * 0.5;
-                    double finalAngle = baseAngle + angleJitter;
-
-                    double radiusJitter = (rand.nextDouble() - 0.5) * 4.0;
-                    double finalRadius = radiusJitter * radius;
-
-                    double x = Math.cos(finalAngle) * finalRadius;
-                    double z = Math.sin(finalAngle) * finalRadius;
-
-                    Location spawnLoc = player.getLocation().clone().add(x, 0, z);
-                    spawnLoc.setY(player.getLocation().getWorld().getHighestBlockYAt(spawnLoc)+1);
-                    spawnLoc.setDirection(player.getLocation().subtract(spawnLoc).toVector());
-
-                    copManager.spawnCop(spawnLoc, player);
-                }
-                player.sendMessage(ChatColor.GREEN + "Sent police after " + player.getName());
-            }else{
+            if (!(sender instanceof Player)) {
                 sender.sendMessage(ChatColor.RED + "The console can't spawn police on itself, silly");
+                return true;
             }
-        }
+            target = (Player) sender;
+        } else {
+            target = Bukkit.getPlayer(args[0]);
 
-        if (args.length == 1 && Bukkit.getPlayer(args[0]) != null) {
-            Player target = Bukkit.getPlayer(args[0]);
-            for (int i = 0; i < amount; i++) {
-                double baseAngle = 2 * Math.PI * i / amount;
-                double angleJitter = (rand.nextDouble() - 0.5) * 0.5;
-                double finalAngle = baseAngle + angleJitter;
-
-                double radiusJitter = (rand.nextDouble() - 0.5) * 4.0;
-                double finalRadius = radiusJitter * radius;
-
-                double x = Math.cos(finalAngle) * finalRadius;
-                double z = Math.sin(finalAngle) * finalRadius;
-
-                Location spawnLoc = target.getLocation().clone().add(x, 0, z);
-                spawnLoc.setY(target.getLocation().getWorld().getHighestBlockYAt(spawnLoc)+1);
-                spawnLoc.setDirection(target.getLocation().subtract(spawnLoc).toVector());
-
-                copManager.spawnCop(spawnLoc, target);
-            }
-        } else if (args.length == 1 && Bukkit.getPlayer(args[0]) == null) {
-            if (sender instanceof Player player) {
-                try {
-                    int spawnAmount = Integer.parseInt(args[0]);
-                    for (int i = 0; i < spawnAmount; i++) {
-                        double baseAngle = 2 * Math.PI * i / spawnAmount;
-                        double angleJitter = (rand.nextDouble() - 0.5) * 0.5;
-                        double finalAngle = baseAngle + angleJitter;
-
-                        double radiusJitter = (rand.nextDouble() - 0.5) * 4.0;
-                        double finalRadius = radiusJitter * radius;
-
-                        double x = Math.cos(finalAngle) * finalRadius;
-                        double z = Math.sin(finalAngle) * finalRadius;
-
-                        Location spawnLoc = player.getLocation().clone().add(x, 0, z);
-                        spawnLoc.setY(player.getLocation().getWorld().getHighestBlockYAt(spawnLoc)+1);
-                        spawnLoc.setDirection(player.getLocation().subtract(spawnLoc).toVector());
-
-                        copManager.spawnCop(spawnLoc, player);
+            if (target == null) {
+                if (sender instanceof Player player) {
+                    try {
+                        spawnAmount = Integer.parseInt(args[0]);
+                        target = player;
+                    } catch (NumberFormatException e) {
+                        sender.sendMessage(ChatColor.RED + "Unknown player or invalid number.");
+                        return true;
                     }
-                } catch (NumberFormatException e){
-                    sender.sendMessage(ChatColor.RED + "Unknown player or invalid number.");
+                } else {
+                    sender.sendMessage(ChatColor.RED + "Unknown player.");
+                    return true;
                 }
-            }else{
-                sender.sendMessage(ChatColor.RED + "The console can't spawn police on itself, silly");
+            } else if (args.length == 2) {
+                try {
+                    spawnAmount = Integer.parseInt(args[1]);
+                } catch (NumberFormatException e) {
+                    sender.sendMessage(ChatColor.RED + "Invalid number.");
+                    return true;
+                }
             }
         }
 
-
-
+        if (target != null) {
+            spawnPoliceCircle(target, spawnAmount);
+            sender.sendMessage(ChatColor.GREEN + "Sent " + spawnAmount + " police after " + target.getName());
+        }
 
         return true;
+    }
+
+    private void spawnPoliceCircle(Player target, int count) {
+        for (int i = 0; i < count; i++) {
+            float radius = 10;
+
+            double finalAngle = (2 * Math.PI * i / count) + (rand.nextDouble() - 0.5) * 0.5;
+            double finalRadius = (rand.nextDouble() - 0.5) * 4.0 * radius;
+
+            double x = Math.cos(finalAngle) * finalRadius;
+            double z = Math.sin(finalAngle) * finalRadius;
+
+            Location spawnLoc = target.getLocation().clone().add(x, 0, z);
+            spawnLoc.setY(spawnLoc.getWorld().getHighestBlockYAt(spawnLoc) + 1);
+
+            spawnLoc.setDirection(target.getLocation().subtract(spawnLoc).toVector());
+
+            copManager.spawnCop(spawnLoc, target);
+        }
     }
 }
