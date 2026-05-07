@@ -2,7 +2,6 @@ package org.a2s.wanted.Traits;
 
 import net.citizensnpcs.api.trait.Trait;
 import org.bukkit.Location;
-import org.bukkit.Material;
 
 public class SwimmingTrait extends Trait {
 

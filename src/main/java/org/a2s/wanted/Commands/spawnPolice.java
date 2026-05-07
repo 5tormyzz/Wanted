@@ -1,6 +1,5 @@
 package org.a2s.wanted.Commands;
 
-import com.sun.jdi.connect.Connector;
 import org.a2s.wanted.Managers.copManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -8,7 +7,6 @@ import org.bukkit.Location;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.a2s.wanted.Managers.copManager;
 import org.bukkit.entity.Player;
 
 import java.util.Random;

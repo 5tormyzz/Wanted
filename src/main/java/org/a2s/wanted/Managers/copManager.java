@@ -15,7 +15,6 @@ import org.bukkit.inventory.ItemStack;
 import org.a2s.wanted.Wanted;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
-import org.mcmonkey.sentinel.SentinelTrait;
 
 import java.util.*;
 
