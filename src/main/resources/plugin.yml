@@ -1,0 +1,16 @@
+name: Wanted
+version: '2.0'
+main: org.a2s.wanted.Wanted
+api-version: '26.1.2'
+authors: [ Stormyzz_ ]
+description: Utilities Plugin for GTA Minecraft
+
+commands:
+  wantedlevel:
+    description: Sets and checks players wanted levels.
+    usage: /wantedlevel [player] [amount]
+  spawnpolice:
+    description: Spawn police on a player.
+    usage: /spawnpolice [player] [amount]
+
+depend: [Citizens]
